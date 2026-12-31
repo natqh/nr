@@ -1,0 +1,7 @@
+bin/
+obj/
+.vs/
+*.old
+*.old[0-9]*
+*.new
+# update/ is published to installs via GitHub raw — keep it tracked, including update/nr.exe

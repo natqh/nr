@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>nr</AssemblyName>
+    <RootNamespace>nr</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <DebugType>none</DebugType>
+    <!-- Every build gets a later stamp than the one before; the updater compares these. -->
+    <InformationalVersion>$([System.DateTime]::UtcNow.ToString("yyyyMMdd.HHmmss"))</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- Where a Release build stages the update feed: the repo's own update/ folder, so
+         `git push` publishes it. Installs fetch it from the GitHub raw URL (see Updater.DefaultFeed).
+         Override one install by putting another folder, share or URL in %AppData%\nr\feed.txt. -->
+    <UpdateFeed>$(MSBuildProjectDirectory)\update</UpdateFeed>
+  </PropertyGroup>
+  <!-- Fills the update feed on Release build: the exe, the engine scripts (not the large
+       frida-server/vanta_q2 binaries, which rarely change and are already on every install),
+       a files.txt listing what to fetch, and version.txt last so nothing half-built is seen. -->
+  <Target Name="PublishUpdate" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <ItemGroup>
+      <UpdateScript Include="engine\*.py;engine\*.js" />
+    </ItemGroup>
+    <MakeDir Directories="$(UpdateFeed);$(UpdateFeed)\engine" />
+    <Copy SourceFiles="@(IntermediateAssembly->'%(FullPath)')" DestinationFiles="$(UpdateFeed)\nr.exe" />
+    <Copy SourceFiles="@(UpdateScript)" DestinationFolder="$(UpdateFeed)\engine" />
+    <ItemGroup>
+      <UpdateFile Include="nr.exe" />
+      <UpdateFile Include="@(UpdateScript->'engine/%(Filename)%(Extension)')" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(UpdateFeed)\files.txt" Lines="@(UpdateFile->'%(Identity)')" Overwrite="true" />
+    <WriteLinesToFile File="$(UpdateFeed)\version.txt" Lines="$(InformationalVersion)" Overwrite="true" />
+  </Target>
+</Project>

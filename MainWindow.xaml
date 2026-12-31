@@ -1,0 +1,202 @@
+<Window x:Class="nr.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:nr"
+        Title="nr" Width="664" Height="378"
+        ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" Foreground="{StaticResource Text}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13" UseLayoutRounding="True" SnapsToDevicePixels="True">
+
+    <Window.Resources>
+        <!-- A Lucide icon on its own 24x24 grid, so all of them keep the same scale and line -->
+        <Style x:Key="Lucide" TargetType="Path">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Control}}" />
+            <Setter Property="StrokeThickness" Value="2" />
+            <Setter Property="StrokeStartLineCap" Value="Round" />
+            <Setter Property="StrokeEndLineCap" Value="Round" />
+            <Setter Property="StrokeLineJoin" Value="Round" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="LayoutTransform"><Setter.Value><ScaleTransform ScaleX="0.625" ScaleY="0.625" /></Setter.Value></Setter>
+        </Style>
+
+        <Style x:Key="Dot" TargetType="Ellipse">
+            <Setter Property="Width" Value="7" />
+            <Setter Property="Height" Value="7" />
+            <Setter Property="Margin" Value="6,0,0,0" />
+            <Setter Property="DockPanel.Dock" Value="Right" />
+            <Setter Property="Fill" Value="{StaticResource Idle}" />
+        </Style>
+        <Style x:Key="State" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+
+        <Style x:Key="PageTab" TargetType="RadioButton">
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyRing}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Lit" CornerRadius="12" Background="Transparent">
+                            <StackPanel Orientation="Horizontal" Margin="10,0">
+                                <Path Style="{StaticResource Lucide}" Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Margin="0,0,8,0" />
+                                <ContentPresenter VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{StaticResource Text}" /></Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Text}" />
+                                <Setter TargetName="Lit" Property="Background" Value="{StaticResource Field}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Chrome" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Text}" />
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyRing}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Over" CornerRadius="12" Background="Transparent">
+                            <Path Style="{StaticResource Lucide}" Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" HorizontalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Over" Property="Background" Value="{StaticResource Field}" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- The code only sets the word, "Stop" or "Start"; the icon follows it -->
+        <DataTemplate x:Key="RunContent">
+            <StackPanel Orientation="Horizontal">
+                <Path x:Name="Icon" Style="{StaticResource Lucide}" Data="{StaticResource IconPlay}" Margin="0,0,12,0" />
+                <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+            </StackPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding}" Value="Stop"><Setter TargetName="Icon" Property="Data" Value="{StaticResource IconStop}" /></DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <!-- Its background, the only one, comes from Mosaic.cs -->
+        <Border x:Name="Panel" Width="640" Height="354" CornerRadius="18" Background="{StaticResource Bg}">
+        <Grid>
+            <!-- Any empty part of the window moves it -->
+            <Border Background="Transparent" MouseLeftButtonDown="Drag" />
+
+            <!-- Top: logo, pages, update, window buttons -->
+            <StackPanel Orientation="Horizontal" Height="34" Margin="30,14,0,0" VerticalAlignment="Top" HorizontalAlignment="Left" IsHitTestVisible="False">
+                <Path Data="{StaticResource Logo}" Fill="White" Stretch="Uniform" Width="13" Height="13" />
+            </StackPanel>
+            <l:Glass CornerRadius="17" Bevel="9" Height="34" Margin="230,14,0,0" Padding="5" VerticalAlignment="Top" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="TabControls" Style="{StaticResource PageTab}" GroupName="Tabs" Content="Controls" Tag="{StaticResource IconSliders}" IsChecked="True" Checked="Tab_Checked" />
+                    <RadioButton x:Name="TabLog" Style="{StaticResource PageTab}" GroupName="Tabs" Content="Log" Tag="{StaticResource IconScroll}" Checked="Tab_Checked" />
+                </StackPanel>
+            </l:Glass>
+            <StackPanel x:Name="UpdateCard" Orientation="Horizontal" Height="34" Margin="0,14,86,0" VerticalAlignment="Top" HorizontalAlignment="Right" Visibility="Collapsed">
+                <TextBlock x:Name="UpdateText" Style="{StaticResource State}" Text="-" MaxWidth="70" VerticalAlignment="Center" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                <Button Style="{StaticResource Primary}" Content="Update" Height="26" Margin="6,0,0,0" ToolTip="Restart and update" Click="Update_Click" />
+            </StackPanel>
+            <l:Glass CornerRadius="17" Bevel="9" Height="34" Margin="0,14,14,0" Padding="5" VerticalAlignment="Top" HorizontalAlignment="Right">
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource Chrome}" Tag="{StaticResource IconMinus}" Click="Minimize_Click" ToolTip="Minimize" AutomationProperties.Name="Minimize" />
+                    <Button Style="{StaticResource Chrome}" Tag="{StaticResource IconX}" Click="Close_Click" ToolTip="Close" AutomationProperties.Name="Close" />
+                </StackPanel>
+            </l:Glass>
+
+            <!-- Left: the connection -->
+            <l:Glass CornerRadius="18" Width="200" Margin="14,62,0,14" Padding="18,16" HorizontalAlignment="Left">
+                <DockPanel LastChildFill="False">
+                    <StackPanel DockPanel.Dock="Top">
+                        <DockPanel Height="40" Background="Transparent" ToolTip="Found over wifi debugging. It turns on by itself after a restart.">
+                            <Path Style="{StaticResource Lucide}" Data="{StaticResource IconHeadset}" Margin="0,0,12,0" />
+                            <Ellipse x:Name="HeadsetDot" Style="{StaticResource Dot}" />
+                            <StackPanel VerticalAlignment="Center"><TextBlock Text="Headset" /><TextBlock x:Name="HeadsetText" Style="{StaticResource State}" Text="Stopped" /></StackPanel>
+                        </DockPanel>
+                        <DockPanel Height="40" Background="Transparent" ToolTip="Rooted from this computer after every restart of the headset; nothing is installed on it.">
+                            <Path Style="{StaticResource Lucide}" Data="{StaticResource IconShield}" Margin="0,0,12,0" />
+                            <Ellipse x:Name="RootDot" Style="{StaticResource Dot}" />
+                            <StackPanel VerticalAlignment="Center"><TextBlock Text="Root and Frida" /><TextBlock x:Name="RootText" Style="{StaticResource State}" Text="-" /></StackPanel>
+                        </DockPanel>
+                        <DockPanel Height="40" Background="Transparent" ToolTip="The scripts load by themselves each time the game opens.">
+                            <Path Style="{StaticResource Lucide}" Data="{StaticResource IconGamepad}" Margin="0,0,12,0" />
+                            <Ellipse x:Name="GameDot" Style="{StaticResource Dot}" />
+                            <StackPanel VerticalAlignment="Center"><TextBlock Text="Gorilla Tag" /><TextBlock x:Name="GameText" Style="{StaticResource State}" Text="-" /></StackPanel>
+                        </DockPanel>
+                        <DockPanel Height="40" Background="Transparent" ToolTip="What runs inside the game.">
+                            <Path Style="{StaticResource Lucide}" Data="{StaticResource IconScript}" Margin="0,0,12,0" />
+                            <Ellipse x:Name="ModsDot" Style="{StaticResource Dot}" />
+                            <StackPanel VerticalAlignment="Center"><TextBlock Text="Scripts" /><TextBlock x:Name="ModsText" Style="{StaticResource State}" Text="-" /></StackPanel>
+                        </DockPanel>
+                    </StackPanel>
+                    <Button x:Name="RunBtn" DockPanel.Dock="Bottom" Style="{StaticResource Ghost}" Content="Stop" ContentTemplate="{StaticResource RunContent}" Height="32" Margin="0,8,0,0" Click="Run_Click" />
+                    <TextBox x:Name="AddressBox" DockPanel.Dock="Bottom" Height="32" FontSize="13" LostFocus="Address_LostFocus" KeyDown="Address_KeyDown" AutomationProperties.Name="Headset address"
+                             ToolTip="Headset address on wifi. If it moves, the watcher looks for it on the same network. Wireless debugging has to be on in the headset." />
+                </DockPanel>
+            </l:Glass>
+
+            <!-- Right: every setting at once -->
+            <Grid x:Name="ControlsPage" Margin="230,62,14,14">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="150" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <l:Glass CornerRadius="18" Padding="20,18">
+                    <StackPanel>
+                        <DockPanel Height="38" Background="Transparent">
+                            <Path Style="{StaticResource Lucide}" Data="{StaticResource IconRuler}" Margin="0,0,12,0" />
+                            <TextBlock Text="Long arms" Width="104" VerticalAlignment="Center" ToolTip="How far your hands reach, in every direction. Hands held close to your chest stay where they are." />
+                            <TextBlock x:Name="ArmValue" Style="{StaticResource Value}" Width="58" Text="Off" />
+                            <l:BarSlider x:Name="ArmSlider" ValueChanged="Setting_Changed" Minimum="1" Maximum="2" Value="1" SmallChange="0.05" LargeChange="0.2" AutomationProperties.Name="Long arms" />
+                        </DockPanel>
+                        <DockPanel Height="38" Background="Transparent">
+                            <Path Style="{StaticResource Lucide}" Data="{StaticResource IconTimer}" Margin="0,0,12,0" />
+                            <TextBlock Text="Prediction" Width="104" VerticalAlignment="Center" ToolTip="Puts each controller where it will be this many milliseconds from now. The game uses about 50 by itself." />
+                            <TextBlock x:Name="PredValue" Style="{StaticResource Value}" Width="58" Text="100 ms" />
+                            <l:BarSlider x:Name="PredSlider" ValueChanged="Setting_Changed" Minimum="0" Maximum="500" Value="100" SmallChange="5" LargeChange="50" AutomationProperties.Name="Prediction" />
+                        </DockPanel>
+                    </StackPanel>
+                </l:Glass>
+                <l:Glass Grid.Row="1" CornerRadius="18" Margin="0,16,0,0" Padding="20,18">
+                    <StackPanel VerticalAlignment="Center">
+                        <DockPanel Height="38" Background="Transparent">
+                            <Path Style="{StaticResource Lucide}" Data="{StaticResource IconGauge}" Margin="0,0,12,0" />
+                            <TextBlock Text="Forward speed" Width="104" VerticalAlignment="Center" ToolTip="Hold the left stick forward to keep moving the way you face. The speed with the stick fully forward. Turning does not move you. Zero turns it off." />
+                            <TextBlock x:Name="PsaValue" Style="{StaticResource Value}" Width="58" Text="6.0 m/s" />
+                            <l:BarSlider x:Name="PsaSlider" ValueChanged="Setting_Changed" Minimum="0" Maximum="12" Value="6" SmallChange="0.5" LargeChange="2" AutomationProperties.Name="Forward speed" />
+                        </DockPanel>
+                        <DockPanel Height="38" Background="Transparent">
+                            <Path Style="{StaticResource Lucide}" Data="{StaticResource IconRise}" Margin="0,0,12,0" />
+                            <TextBlock Text="Lift" Width="104" VerticalAlignment="Center" ToolTip="Hold B to rise. The speed builds up smoothly to this top speed. Zero turns it off." />
+                            <TextBlock x:Name="LiftValue" Style="{StaticResource Value}" Width="58" Text="14.0 m/s" />
+                            <l:BarSlider x:Name="LiftSlider" ValueChanged="Setting_Changed" Minimum="0" Maximum="30" Value="14" SmallChange="0.5" LargeChange="5" AutomationProperties.Name="Lift" />
+                        </DockPanel>
+                    </StackPanel>
+                </l:Glass>
+            </Grid>
+
+            <!-- Right: the log -->
+            <l:Glass x:Name="LogPage" Visibility="Collapsed" CornerRadius="18" Margin="230,62,14,14" Padding="20,18">
+                <TextBox x:Name="LogBox" Style="{StaticResource Bare}" IsReadOnly="True" TextWrapping="Wrap"
+                         FontFamily="Consolas" FontSize="12" Foreground="{StaticResource Text}" AutomationProperties.Name="Log" />
+            </l:Glass>
+        </Grid>
+        </Border>
+    </Grid>
+</Window>
